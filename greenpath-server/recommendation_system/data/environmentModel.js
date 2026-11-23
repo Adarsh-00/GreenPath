@@ -1,4 +1,4 @@
-import energyConsumption from './domain/energyconsumption.data.js';
+import energyConsumption from './domain/energyConsumption.data.js';
 import foodWaste from './domain/foodWaste.data.js';
 import householdWaste from './domain/householdwaste.data.js';
 import plasticUsage from './domain/plasticUsage.data.js';
