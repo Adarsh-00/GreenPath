@@ -1,4 +1,4 @@
 export const recommendationConfig = {
-    maxCandidate = 3,
-    cooldownDays = 21
+    maxCandidate: 3,
+    cooldownDays: 21
 }

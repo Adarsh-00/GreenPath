@@ -2,7 +2,18 @@
 //the score is calculated based on 6 parameters - behavioral, goal, environment, finecial, feasibility and feedback
 //huristic (outof 100) - S = 3B + 2G + 1.5En + 1.5Fnc + 0.5F + 1.5Fb (parms x weights)
 
-function rankCandidates(candidate, userData, prevActionData) {
+import savingAssumptions from "../config/savingAssumptions.config.js";
+import {
+    usageLevelScores,
+    goalScores,
+    environmentalScores,
+    feasibilityScores,
+    weights
+} from "../config/ranking.config.js";
+
+const prevActionData = [] //using temprory interaction history (empty initial), have to update in future (mongodb)
+
+export function rankCandidates(candidate, userData) {
     const metadata = candidate.metadata;
 
     //value 1 get financial score for the candidate - Estimate potential monthly savings.
@@ -22,18 +33,9 @@ function rankCandidates(candidate, userData, prevActionData) {
     const financialScore = getFinancialScore(monthlySavings);
 
     //Value 2 Behavioral opportunity - higher usage suggests more opportunity.
-    const usageLevelScores = { high: 9, moderate: 6, low: 2 };
-
     const behavioralScore = usageLevelScores[metadata.level] ?? 0;
 
     //VALUE 3 Goal Score - goal alignment
-    const goalScores = {
-        energyConsumption: { save_money: 9, environment: 9, health: 5 },
-        plastic: { save_money: 8, environment: 9, health: 9 },
-        transport: { save_money: 9, environment: 9, health: 7 },
-        waterConsumption: { save_money: 6, environment: 9, health: 5 }
-    };
-
     const domainGoal = goalScores[metadata.domain] ?? {};
     const matchingGoals = userData.userGoals
         .map(goal => domainGoal[goal])
@@ -44,22 +46,9 @@ function rankCandidates(candidate, userData, prevActionData) {
 
 
     // VALUE 4 Environmental benefit: initial heuristic by domain.
-    const environmentalScores = {
-        energyConsumption: 8,
-        plastic: 7,
-        transport: 9,
-        waterConsumption: 8
-    };
-
     const environmentScore = environmentalScores[metadata.domain] ?? 5;
 
     //VALUE 5 Feasibility: provisional default.
-    const feasibilityScores = {
-        high: 6,
-        moderate: 8,
-        low: 9
-    };
-
     const feasibilityScore = feasibilityScores[metadata.level] ?? 5;
 
     // VALUE 6 Personal feedback from the most recent interaction (interaction history).
@@ -69,8 +58,6 @@ function rankCandidates(candidate, userData, prevActionData) {
 
     // Assumes history is stored oldest to newest.
     const previous = candidateHistory[candidateHistory.length - 1];
-
-    // console.log(previous);
 
     let feedbackScore = 5; // Neutral when no feedback exists.
 
@@ -92,16 +79,16 @@ function rankCandidates(candidate, userData, prevActionData) {
             feedbackScore = signals.reduce((sum, score) => sum + score, 0) / signals.length;
         }
     }
-    // console.log(feedbackScore);
+
     //SCORE CALC Weighted sum - each factor is from 0 to 10.
     //S = 3B + 2G + 1.5En + 1.5Fnc + 0.5F + 1.5Fb
     const score =
-        behavioralScore * 3 +
-        goalScore * 2 +
-        environmentScore * 1.5 +
-        financialScore * 1.5 +
-        feasibilityScore * 0.5 +
-        feedbackScore * 1.5;
+        behavioralScore * weights.behaviour +
+        goalScore * weights.goals +
+        environmentScore * weights.environment +
+        financialScore * weights.finance +
+        feasibilityScore * weights.feasibility +
+        feedbackScore * weights.feedback;
 
     return {
         ...candidate,
@@ -112,3 +99,7 @@ function rankCandidates(candidate, userData, prevActionData) {
         }
     };
 }
+/***************NOTE*******************/
+//under working conditions
+//need to update ranking.config and savingAssump.config
+//needed checking, updation and testing.

@@ -41,7 +41,6 @@ const userState = {
 }
 
 // ENVIRONMENT DOMAIN MODEL
-// ENVIRONMENT DOMAIN MODEL
 const envDomainModel = {
     domains: {
         energyConsumption: {
@@ -481,7 +480,7 @@ for (let domain in userState.behaviours) {
 }
 
 rankedCandidates.sort((a, b) => b.metadata.score - a.metadata.score)
-console.log(rankedCandidates.length);
+console.log(rankedCandidates);
 
 let selectedCandidates = selectCandidates(rankedCandidates, interactionHistory);
 
@@ -496,7 +495,7 @@ selectedCandidates = selectedCandidates.map(candidate => {
         }
     }
 });
-console.log(selectedCandidates);
+// console.log(selectedCandidates);
 
 
 
