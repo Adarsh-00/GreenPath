@@ -12,5 +12,8 @@ console.log("\n" + candidates.length)
 const rankedCandidates = candidates.map(
     (candidate) => rankCandidates(candidate, userState)
 );
-
-console.log(rankedCandidates.length);
+// console.log(rankedCandidates);
+for (let attr of rankedCandidates){
+    
+    console.log(attr.metadata);
+}

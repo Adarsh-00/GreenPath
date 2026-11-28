@@ -14,6 +14,7 @@ import {
 const prevActionData = [] //using temprory interaction history (empty initial), have to update in future (mongodb)
 
 export function rankCandidates(candidate, userData) {
+    let testlist = []
     const metadata = candidate.metadata;
 
     //value 1 get financial score for the candidate - Estimate potential monthly savings.
@@ -31,10 +32,10 @@ export function rankCandidates(candidate, userData) {
     }
 
     const financialScore = getFinancialScore(monthlySavings);
-
+    testlist.push(financialScore)
     //Value 2 Behavioral opportunity - higher usage suggests more opportunity.
     const behavioralScore = usageLevelScores[metadata.level] ?? 0;
-
+    testlist.push(behavioralScore)
     //VALUE 3 Goal Score - goal alignment
     const domainGoal = goalScores[metadata.domain] ?? {};
     const matchingGoals = userData.userGoals
@@ -44,13 +45,13 @@ export function rankCandidates(candidate, userData) {
     const goalScore = matchingGoals.lenght
         ? matchingGoals.reduce((sum, score) => sum + score, 0) / matchingGoals.lenght : 5 // Neutral when we don't know enough.
 
-
+    testlist.push(goalScore)
     // VALUE 4 Environmental benefit: initial heuristic by domain.
     const environmentScore = environmentalScores[metadata.domain] ?? 5;
-
+    testlist.push(environmentScore)
     //VALUE 5 Feasibility: provisional default.
     const feasibilityScore = feasibilityScores[metadata.level] ?? 5;
-
+    testlist.push(feasibilityScore)
     // VALUE 6 Personal feedback from the most recent interaction (interaction history).
     const candidateHistory = prevActionData.filter(
         action => action.source === candidate.metadata.source
@@ -79,6 +80,7 @@ export function rankCandidates(candidate, userData) {
             feedbackScore = signals.reduce((sum, score) => sum + score, 0) / signals.length;
         }
     }
+    testlist.push(feedbackScore)
 
     //SCORE CALC Weighted sum - each factor is from 0 to 10.
     //S = 3B + 2G + 1.5En + 1.5Fnc + 0.5F + 1.5Fb
@@ -95,11 +97,12 @@ export function rankCandidates(candidate, userData) {
         metadata: {
             ...metadata,
             estimatedMonthlySavings: monthlySavings,
-            score: Number(score.toFixed(2))
+            score: Number(score.toFixed(2)),
+            testAttr: testlist
         }
     };
 }
 /***************NOTE*******************/
 //under working conditions
-//need to update ranking.config and savingAssump.config
+// !! goal score calc isn't wokring
 //needed checking, updation and testing.
