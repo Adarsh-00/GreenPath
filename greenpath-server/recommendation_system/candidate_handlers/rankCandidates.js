@@ -101,5 +101,4 @@ export function rankCandidates(candidate, userData) {
 }
 /***************NOTE*******************/
 //under working conditions
-// !! goal score calc isn't wokring
 //needed checking, updation and testing.
